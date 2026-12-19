@@ -92,6 +92,25 @@ patient_table |>
   )
 ```
 
+```{r}
+#| label: fig-systolic-by-visit
+#| fig-cap: "Mean systolic blood pressure by sex. Visits are numbered chronologically for each patient, using only dated visits. Missing readings are excluded from the means."
+mean_bp <- visits_full |>
+  filter(!is.na(visit_date), !is.na(sex)) |>
+  group_by(patient_id) |>
+  mutate(visit_number = row_number(visit_date)) |>
+  group_by(visit_number, sex) |>
+  summarise(mean_systolic = mean(systolic_bp, na.rm = TRUE), .groups = "drop")
+
+ggplot(mean_bp, aes(visit_number, mean_systolic, colour = sex, linetype = sex)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(mean_bp$visit_number)) +
+  labs(x = "Visit number", y = "Mean systolic blood pressure (mmHg)",
+       colour = "Sex", linetype = "Sex") +
+  theme_minimal()
+```
+
 ## Limitations
 
 - The data are synthetic. The results say nothing about real patients.
